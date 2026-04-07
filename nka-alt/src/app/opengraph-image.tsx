@@ -45,6 +45,7 @@ export default function OGImage() {
         </div>
         <div
           style={{
+            display: "flex",
             fontSize: 56,
             fontWeight: 300,
             letterSpacing: "-0.02em",
@@ -58,6 +59,7 @@ export default function OGImage() {
         </div>
         <div
           style={{
+            display: "flex",
             fontSize: 18,
             color: "rgba(255,255,255,0.5)",
             fontWeight: 300,
