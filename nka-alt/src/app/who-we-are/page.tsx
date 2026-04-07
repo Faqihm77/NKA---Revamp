@@ -4,21 +4,33 @@ import HistorySection from "@/components/sections/who-we-are/HistorySection";
 import VisionMissionSection from "@/components/sections/who-we-are/VisionMissionSection";
 import BoardMembersPreview from "@/components/sections/who-we-are/BoardMembersPreview";
 import CompanyStructureSection from "@/components/sections/who-we-are/CompanyStructureSection";
+import { JsonLd, getBreadcrumbJsonLd } from "@/lib/structured-data";
+
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nka-landing.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Who We Are — NKA",
+  title: "Who We Are — About PT Nusa Karya Arindo",
   description:
-    "Discover the journey, vision, mission, and leadership behind PT Nusa Karya Arindo, a subsidiary of PT ANTAM Tbk pioneering sustainable nickel mining in Indonesia.",
+    "PT Nusa Karya Arindo (NKA) is a subsidiary of PT ANTAM Tbk, pioneering sustainable nickel mining in Indonesia since 2012. Operating 15,000+ hectares in Halmahera Timur with 2,000+ employees.",
+  alternates: { canonical: `${baseUrl}/who-we-are` },
 };
 
 export default function WhoWeArePage() {
   return (
-    <main>
-      <WhoWeAreHero />
-      <HistorySection />
-      <VisionMissionSection />
-      <BoardMembersPreview />
-      <CompanyStructureSection />
-    </main>
+    <>
+      <JsonLd
+        data={getBreadcrumbJsonLd([
+          { name: "Home", url: baseUrl },
+          { name: "Who We Are", url: `${baseUrl}/who-we-are` },
+        ])}
+      />
+      <main>
+        <WhoWeAreHero />
+        <HistorySection />
+        <VisionMissionSection />
+        <BoardMembersPreview />
+        <CompanyStructureSection />
+      </main>
+    </>
   );
 }

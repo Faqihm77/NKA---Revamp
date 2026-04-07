@@ -19,10 +19,43 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nka-landing.vercel.app";
+
 export const metadata: Metadata = {
-  title: "NKA — Nusa Karya Arindo",
+  metadataBase: new URL(baseUrl),
+  title: {
+    default: "NKA — PT Nusa Karya Arindo | Nickel Mining Indonesia",
+    template: "%s — NKA",
+  },
   description:
-    "Indonesian nickel mining company committed to sustainable mining industry development.",
+    "PT Nusa Karya Arindo (NKA) is an Indonesian nickel mining company and subsidiary of PT ANTAM Tbk, operating 15,000+ hectares in Halmahera Timur with 2,000+ employees.",
+  keywords: [
+    "NKA", "Nusa Karya Arindo", "nickel mining", "Indonesia mining",
+    "ANTAM subsidiary", "nickel ore", "Halmahera Timur", "sustainable mining",
+  ],
+  authors: [{ name: "PT Nusa Karya Arindo" }],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: baseUrl,
+    siteName: "PT Nusa Karya Arindo",
+    title: "NKA — PT Nusa Karya Arindo | Nickel Mining Indonesia",
+    description:
+      "PT Nusa Karya Arindo (NKA) is an Indonesian nickel mining company and subsidiary of PT ANTAM Tbk, operating 15,000+ hectares in Halmahera Timur.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NKA — PT Nusa Karya Arindo",
+    description:
+      "Indonesian nickel mining company. Subsidiary of PT ANTAM Tbk. 15,000+ hectares, 2,000+ employees.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: baseUrl,
+  },
 };
 
 export default function RootLayout({
