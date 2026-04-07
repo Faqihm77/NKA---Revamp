@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nka-web",
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": ["start-dev.sh"],
+      "port": 3000,
+      "cwd": "nka-web",
+      "env": {
+        "PATH": "/Users/ramadhanakhri/.nvm/versions/node/v22.16.0/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
+    {
+      "name": "nka-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "-p", "3002"],
+      "port": 3002,
+      "cwd": "nka-alt",
+      "env": {
+        "PATH": "/Users/ramadhanakhri/.nvm/versions/node/v22.16.0/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    }
+  ]
+}
