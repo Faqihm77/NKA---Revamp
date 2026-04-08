@@ -7,6 +7,7 @@ import SmoothScroll from "@/components/ui/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
 import CareerHero from "@/components/sections/career/CareerHero";
 import RecruitmentSection from "@/components/sections/career/RecruitmentSection";
+import JobListSection from "@/components/sections/career/JobListSection";
 import Footer from "@/components/layout/Footer";
 
 export default function CareerPage() {
@@ -20,6 +21,7 @@ export default function CareerPage() {
         <main>
           <CareerHero />
           <RecruitmentSection />
+          <JobListSection />
         </main>
         <Footer />
       </CmsPageProvider>

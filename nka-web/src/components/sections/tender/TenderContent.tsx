@@ -1,107 +1,53 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { useLocale, content } from "@/lib/i18n";
 import { fadeUp, staggerContainer, staggerItem } from "@/lib/animations";
-import { useCmsPage } from "@/lib/cms-context";
 
 export default function TenderContent() {
   const { locale } = useLocale();
   const t = content[locale].tenderPage;
-  const cmsPage = useCmsPage();
-  // Minimal CMS override for now - tenders come from separate collection
-  const mainTitle = cmsPage?.mainTitle || t.mainTitle;
-  const mainDescription = cmsPage?.mainDescription || t.mainDescription;
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filteredTenders = t.tenders.filter((tender) => {
+    const matchesSearch =
+      searchQuery === "" ||
+      tender.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      tender.id.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus =
+      statusFilter === "all" ||
+      tender.status.toLowerCase() === statusFilter.toLowerCase();
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <section className="relative py-20 lg:py-28 bg-white">
       <div className="max-w-[1440px] mx-auto px-6 lg:px-9">
-        {/* Main Heading + Description */}
-        <ScrollReveal variants={fadeUp} className="mb-12 lg:mb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
-            <h2 className="font-montserrat font-light text-[40px] md:text-[56px] lg:text-[72px] uppercase text-text-dark leading-[0.95]">
-              {mainTitle.split("\n").map((line: string, i: number) => (
-                <span key={i} className="block">
-                  {line}
-                </span>
-              ))}
-            </h2>
-            <div className="flex items-end">
-              <p className="font-inter font-light text-[14px] lg:text-[16px] leading-[1.6] text-text-dark max-w-[520px]">
-                {mainDescription}
-              </p>
-            </div>
-          </div>
+        {/* Section Title */}
+        <ScrollReveal variants={fadeUp} className="mb-10 lg:mb-14">
+          <h2 className="font-montserrat font-light text-[32px] md:text-[44px] lg:text-[56px] uppercase text-text-dark leading-[0.95] mb-4">
+            {t.mainTitle.split("\n").map((line: string, i: number) => (
+              <span key={i} className="block">
+                {line}
+              </span>
+            ))}
+          </h2>
+          <p className="font-montserrat font-light text-[14px] lg:text-[16px] leading-[1.6] text-text-dark/70 max-w-[640px]">
+            {t.mainDescription}
+          </p>
         </ScrollReveal>
 
-        {/* Stats Row */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 mb-12 lg:mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          variants={staggerContainer}
-        >
-          {/* Active Tenders */}
-          <motion.div
-            variants={staggerItem}
-            className="bg-gray-100 rounded-[14px] p-6 lg:p-8"
-          >
-            <p className="font-inter font-light text-[12px] lg:text-[14px] text-text-dark/60 uppercase tracking-wider mb-3">
-              Active Tenders
-            </p>
-            <p className="font-montserrat font-light text-[48px] lg:text-[64px] text-text-dark leading-[1]">
-              {t.stats.activeTenders}
-            </p>
-          </motion.div>
-
-          {/* Pipeline Value */}
-          <motion.div
-            variants={staggerItem}
-            className="bg-gray-100 rounded-[14px] p-6 lg:p-8"
-          >
-            <p className="font-inter font-light text-[12px] lg:text-[14px] text-text-dark/60 uppercase tracking-wider mb-3">
-              Pipeline Value
-            </p>
-            <p className="font-montserrat font-light text-[48px] lg:text-[64px] text-text-dark leading-[1] mb-2">
-              {t.stats.pipelineValue}
-            </p>
-            <p className="font-inter font-light text-[12px] lg:text-[13px] text-text-dark/50">
-              {t.stats.pipelineLabel}
-            </p>
-          </motion.div>
-
-          {/* Pending Awards */}
-          <motion.div
-            variants={staggerItem}
-            className="bg-gray-100 rounded-[14px] p-6 lg:p-8"
-          >
-            <p className="font-inter font-light text-[12px] lg:text-[14px] text-text-dark/60 uppercase tracking-wider mb-3">
-              Pending Awards
-            </p>
-            <p className="font-montserrat font-light text-[48px] lg:text-[64px] text-text-dark leading-[1] mb-2">
-              {t.stats.pendingAwards}
-            </p>
-            <div className="mt-3">
-              <div className="w-full bg-gray-300 rounded-full h-[4px]">
-                <div className="bg-text-dark rounded-full h-[4px] w-[50%]" />
-              </div>
-              <p className="font-inter font-light text-[12px] lg:text-[13px] text-text-dark/50 mt-2">
-                {t.stats.pendingLabel}
-              </p>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Search Bar + Filter */}
-        <ScrollReveal variants={fadeUp} className="mb-10 lg:mb-14">
-          <div className="flex flex-col sm:flex-row gap-4">
+        {/* Search & Filter Row */}
+        <ScrollReveal variants={fadeUp} className="mb-8">
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
               <svg
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dark/40"
-                width="20"
-                height="20"
+                width="18"
+                height="18"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -112,99 +58,168 @@ export default function TenderContent() {
               </svg>
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-[50px] lg:h-[56px] pl-12 pr-4 border border-gray-300 rounded-[10px] font-inter font-light text-[14px] text-text-dark placeholder:text-text-dark/40 focus:outline-none focus:border-text-dark transition-colors"
+                className="w-full h-[46px] pl-11 pr-4 border border-gray-300 rounded-lg font-montserrat text-[14px] text-text-dark placeholder:text-text-dark/40 focus:outline-none focus:border-text-dark/60 transition-colors"
               />
             </div>
-            <div className="relative">
-              <select className="appearance-none h-[50px] lg:h-[56px] px-5 pr-10 border border-gray-300 rounded-[10px] font-inter font-light text-[14px] text-text-dark bg-white focus:outline-none focus:border-text-dark transition-colors cursor-pointer">
-                <option>{t.filterLabel}</option>
-              </select>
-              <svg
-                className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-text-dark/40"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="appearance-none h-[46px] px-4 pr-10 border border-gray-300 rounded-lg font-montserrat text-[14px] text-text-dark bg-white focus:outline-none focus:border-text-dark/60 transition-colors cursor-pointer bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233F3936%22%20stroke-width%3D%222%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M6%209l6%206%206-6%22/%3E%3C/svg%3E')] bg-no-repeat bg-[right_12px_center]"
+            >
+              <option value="all">{t.filterLabel}</option>
+              <option value={locale === "id" ? "aktif" : "active"}>
+                {locale === "id" ? "Aktif" : "Active"}
+              </option>
+              <option
+                value={locale === "id" ? "segera ditutup" : "closing soon"}
               >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </div>
+                {locale === "id" ? "Segera Ditutup" : "Closing Soon"}
+              </option>
+            </select>
           </div>
         </ScrollReveal>
 
-        {/* Tender Cards Grid - 3 columns, 2 rows */}
+        {/* Tender Table */}
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
+          viewport={{ once: true, margin: "-40px" }}
           variants={staggerContainer}
         >
-          {t.tenders.map((tender, index) => (
-            <motion.div
-              key={index}
-              variants={staggerItem}
-              className="border border-gray-200 rounded-[14px] p-6 lg:p-8 border-l-[4px] border-l-text-dark flex flex-col"
-            >
-              {/* Top: ID + Status */}
-              <div className="flex items-center justify-between mb-4">
-                <span className="font-inter font-light text-[13px] text-text-dark/50">
-                  {tender.id}
-                </span>
-                <span
-                  className={`font-inter font-medium text-[11px] uppercase tracking-wider px-3 py-1 rounded-full ${
-                    tender.status === "ACTIVE" || tender.status === "AKTIF"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-amber-100 text-amber-700"
-                  }`}
-                >
-                  {tender.status}
-                </span>
-              </div>
+          {/* Table Header - Desktop */}
+          <motion.div
+            variants={staggerItem}
+            className="hidden md:grid grid-cols-[100px_1fr_180px_140px_130px_140px] gap-4 items-center px-6 py-4 bg-primary-dark rounded-t-lg"
+          >
+            <span className="font-montserrat font-medium text-[12px] text-white uppercase tracking-wider">
+              {locale === "id" ? "No." : "No."}
+            </span>
+            <span className="font-montserrat font-medium text-[12px] text-white uppercase tracking-wider">
+              {locale === "id" ? "Judul Tender" : "Tender Title"}
+            </span>
+            <span className="font-montserrat font-medium text-[12px] text-white uppercase tracking-wider">
+              {locale === "id" ? "Divisi" : "Division"}
+            </span>
+            <span className="font-montserrat font-medium text-[12px] text-white uppercase tracking-wider">
+              {locale === "id" ? "Est. Nilai" : "Est. Value"}
+            </span>
+            <span className="font-montserrat font-medium text-[12px] text-white uppercase tracking-wider">
+              {locale === "id" ? "Batas Waktu" : "Deadline"}
+            </span>
+            <span className="font-montserrat font-medium text-[12px] text-white uppercase tracking-wider text-center">
+              Status
+            </span>
+          </motion.div>
 
-              {/* Title */}
-              <h3 className="font-montserrat font-semibold text-[16px] lg:text-[18px] leading-[1.3] text-text-dark uppercase mb-2">
-                {tender.title}
-              </h3>
-
-              {/* Division */}
-              <p className="font-inter font-light text-[13px] lg:text-[14px] text-text-dark/60 mb-6">
-                {tender.division}
-              </p>
-
-              {/* Spacer */}
-              <div className="flex-1" />
-
-              {/* Bottom: Value + Deadline */}
-              <div className="flex items-center justify-between mb-5 pt-4 border-t border-gray-100">
-                <div>
-                  <p className="font-inter font-light text-[11px] text-text-dark/50 uppercase tracking-wider mb-1">
-                    Est. Value
-                  </p>
-                  <p className="font-montserrat font-semibold text-[16px] text-text-dark">
+          {/* Table Rows */}
+          {filteredTenders.length > 0 ? (
+            filteredTenders.map((tender, index) => (
+              <motion.div
+                key={index}
+                variants={staggerItem}
+                className={`group cursor-pointer transition-colors hover:bg-gray-50 ${
+                  index % 2 === 0 ? "bg-white" : "bg-gray-50/50"
+                } ${
+                  index === filteredTenders.length - 1 ? "rounded-b-lg" : ""
+                } border-b border-gray-100 last:border-b-0`}
+              >
+                {/* Desktop Row */}
+                <div className="hidden md:grid grid-cols-[100px_1fr_180px_140px_130px_140px] gap-4 items-center px-6 py-5">
+                  <span className="font-montserrat text-[13px] text-text-dark/60">
+                    {tender.id}
+                  </span>
+                  <div>
+                    <p className="font-montserrat font-medium text-[14px] text-text-dark leading-[1.4] group-hover:text-primary-dark transition-colors">
+                      {tender.title}
+                    </p>
+                  </div>
+                  <span className="font-montserrat text-[13px] text-text-dark/60">
+                    {tender.division}
+                  </span>
+                  <span className="font-montserrat font-medium text-[14px] text-text-dark">
                     {tender.value}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-inter font-light text-[11px] text-text-dark/50 uppercase tracking-wider mb-1">
-                    Deadline
-                  </p>
-                  <p className="font-inter font-normal text-[14px] text-text-dark">
+                  </span>
+                  <span className="font-montserrat text-[13px] text-text-dark/70">
                     {tender.deadline}
-                  </p>
+                  </span>
+                  <div className="flex justify-center">
+                    <span
+                      className={`inline-block font-montserrat font-medium text-[11px] uppercase tracking-wider px-3 py-1.5 rounded-full ${
+                        tender.status === "ACTIVE" || tender.status === "AKTIF"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border border-amber-200"
+                      }`}
+                    >
+                      {tender.status}
+                    </span>
+                  </div>
                 </div>
-              </div>
 
-              {/* View Specifications Button */}
-              <button className="w-full h-[44px] bg-text-dark text-white font-inter font-medium text-[13px] uppercase tracking-wider rounded-[8px] hover:bg-text-dark/90 transition-colors">
-                {t.viewSpecifications}
-              </button>
-            </motion.div>
-          ))}
+                {/* Mobile Card */}
+                <div className="md:hidden px-5 py-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-montserrat text-[12px] text-text-dark/50">
+                      {tender.id}
+                    </span>
+                    <span
+                      className={`font-montserrat font-medium text-[11px] uppercase tracking-wider px-3 py-1 rounded-full ${
+                        tender.status === "ACTIVE" || tender.status === "AKTIF"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border border-amber-200"
+                      }`}
+                    >
+                      {tender.status}
+                    </span>
+                  </div>
+                  <p className="font-montserrat font-medium text-[14px] text-text-dark leading-[1.4] mb-2">
+                    {tender.title}
+                  </p>
+                  <p className="font-montserrat text-[12px] text-text-dark/50 mb-3">
+                    {tender.division}
+                  </p>
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                    <div>
+                      <p className="font-montserrat text-[10px] text-text-dark/40 uppercase tracking-wider">
+                        {locale === "id" ? "Est. Nilai" : "Est. Value"}
+                      </p>
+                      <p className="font-montserrat font-medium text-[14px] text-text-dark">
+                        {tender.value}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-montserrat text-[10px] text-text-dark/40 uppercase tracking-wider">
+                        {locale === "id" ? "Batas Waktu" : "Deadline"}
+                      </p>
+                      <p className="font-montserrat text-[13px] text-text-dark">
+                        {tender.deadline}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))
+          ) : (
+            <div className="px-6 py-12 text-center border border-gray-100 rounded-b-lg">
+              <p className="font-montserrat text-[14px] text-text-dark/50">
+                {locale === "id"
+                  ? "Tidak ada tender yang ditemukan."
+                  : "No tenders found."}
+              </p>
+            </div>
+          )}
         </motion.div>
+
+        {/* Results count */}
+        <div className="mt-4 px-1">
+          <p className="font-montserrat text-[12px] text-text-dark/40">
+            {locale === "id"
+              ? `Menampilkan ${filteredTenders.length} dari ${t.tenders.length} tender`
+              : `Showing ${filteredTenders.length} of ${t.tenders.length} tenders`}
+          </p>
+        </div>
       </div>
     </section>
   );
